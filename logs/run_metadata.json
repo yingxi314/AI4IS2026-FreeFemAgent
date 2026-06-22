@@ -1,0 +1,33 @@
+{
+  "status": "success",
+  "timestamp": "2026-06-22T22:06:29",
+  "software": "FreeFEM++",
+  "agent": "FreeFEM++ Simulation Agent",
+  "task": "Solve a steady-state heat conduction problem in a square plate with zero boundary temperature and uniform internal heat source.",
+  "parameters": {
+    "mesh_n": 40,
+    "sample_n": 80,
+    "source": 1.0,
+    "boundary": 0.0
+  },
+  "generated_script": "cases/generated_poisson2d.edp",
+  "outputs": {
+    "solution_csv": "outputs/poisson2d_solution.csv",
+    "summary_txt": "outputs/poisson2d_summary.txt",
+    "heatmap": "reports/poisson2d_heatmap.png",
+    "centerline": "reports/poisson2d_centerline.png",
+    "simulation_report": "reports/poisson2d_report.md",
+    "validation_report": "reports/validation_report.md",
+    "validation_status": "reports/validation_status.json"
+  },
+  "freefem": {
+    "command": [
+      "/Applications/FreeFem++.app/Contents/ff-4.15/bin/FreeFem++",
+      "/Users/yyx/Desktop/M1/stage/projet/AI4IS2026-FreeFemAgent/cases/generated_poisson2d.edp",
+      "-nw"
+    ],
+    "returncode": 0,
+    "stdout_log": "logs/freefem_stdout.txt",
+    "stderr_log": "logs/freefem_stderr.txt"
+  }
+}

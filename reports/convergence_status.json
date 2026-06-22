@@ -1,0 +1,13 @@
+{
+  "overall_passed": true,
+  "all_runs_normal": true,
+  "convergence_passed": true,
+  "criterion": "relative change of u_max between the two finest meshes < 2 percent",
+  "last_relative_u_max_change": 0.00036925265705802017,
+  "mesh_n_values": [
+    10,
+    20,
+    40,
+    80
+  ]
+}

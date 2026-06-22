@@ -1,0 +1,9 @@
+FreeFEM++ 2D Poisson simulation
+Equation: -Delta u = source_value on [0,1]x[0,1]
+Boundary condition: u = boundary_value on all boundaries
+Mesh vertices = 1681
+Mesh triangles = 3200
+source_value = 1
+boundary_value = 0
+u_min = 1.35392e-63
+u_max = 0.0736351
