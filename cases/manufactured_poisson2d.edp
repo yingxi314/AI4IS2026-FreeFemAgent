@@ -1,0 +1,26 @@
+// Manufactured Poisson benchmark with a known exact solution.
+int nMesh = 80;
+mesh Th = square(nMesh, nMesh);
+fespace Vh(Th, P1);
+Vh u, v;
+
+func uExact = sin(pi*x)*sin(pi*y);
+func sourceTerm = 2.0*pi*pi*sin(pi*x)*sin(pi*y);
+func dxExact = pi*cos(pi*x)*sin(pi*y);
+func dyExact = pi*sin(pi*x)*cos(pi*y);
+
+solve Poisson(u, v)
+    = int2d(Th)(dx(u)*dx(v) + dy(u)*dy(v))
+    - int2d(Th)(sourceTerm*v)
+    + on(1, 2, 3, 4, u=0.0);
+
+real l2Error = sqrt(int2d(Th)((u-uExact)^2));
+real h1Error = sqrt(int2d(Th)((dx(u)-dxExact)^2 + (dy(u)-dyExact)^2));
+real exactL2Norm = sqrt(int2d(Th)(uExact^2));
+
+cout << "mesh_n = " << nMesh << endl;
+cout << "vertices = " << Th.nv << endl;
+cout << "triangles = " << Th.nt << endl;
+cout << "l2_error = " << l2Error << endl;
+cout << "relative_l2_error = " << l2Error/exactL2Norm << endl;
+cout << "h1_seminorm_error = " << h1Error << endl;

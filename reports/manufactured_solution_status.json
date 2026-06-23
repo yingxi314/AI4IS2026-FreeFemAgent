@@ -1,0 +1,10 @@
+{
+  "overall_passed": true,
+  "exact_solution": "sin(pi*x)*sin(pi*y)",
+  "source": "2*pi^2*sin(pi*x)*sin(pi*y)",
+  "all_runs_normal": true,
+  "l2_error_decreases": true,
+  "h1_error_decreases": true,
+  "finest_l2_observed_order": 1.9989509982530809,
+  "finest_h1_observed_order": 0.9995583265017276
+}

@@ -1,0 +1,44 @@
+-- FreeFem++ v4.15 (Mer 11 déc 2024 13:31:45 CET - git v4.15)
+   file : /Users/yyx/Desktop/M1/stage/projet/AI4IS2026-FreeFemAgent/cases/manufactured_poisson2d.edp
+ Load: lg_fem lg_mesh lg_mesh3 eigenvalue 
+    1 : // Manufactured Poisson benchmark with a known exact solution.
+    2 : int nMesh = 10;
+    3 : mesh Th = square(nMesh, nMesh);
+    4 : fespace Vh(Th, P1);
+    5 : Vh u, v;
+    6 : 
+    7 : func uExact = sin(pi*x)*sin(pi*y);
+    8 : func sourceTerm = 2.0*pi*pi*sin(pi*x)*sin(pi*y);
+    9 : func dxExact = pi*cos(pi*x)*sin(pi*y);
+   10 : func dyExact = pi*sin(pi*x)*cos(pi*y);
+   11 : 
+   12 : solve Poisson(u, v)
+   13 :     = int2d(Th)(dx(u)*dx(v) + dy(u)*dy(v))
+   14 :     - int2d(Th)(sourceTerm*v)
+   15 :     + on(1, 2, 3, 4, u=0.0);
+   16 : 
+   17 : real l2Error = sqrt(int2d(Th)((u-uExact)^2));
+   18 : real h1Error = sqrt(int2d(Th)((dx(u)-dxExact)^2 + (dy(u)-dyExact)^2));
+   19 : real exactL2Norm = sqrt(int2d(Th)(uExact^2));
+   20 : 
+   21 : cout << "mesh_n = " << nMesh << endl;
+   22 : cout << "vertices = " << Th.nv << endl;
+   23 : cout << "triangles = " << Th.nt << endl;
+   24 : cout << "l2_error = " << l2Error << endl;
+   25 : cout << "relative_l2_error = " << l2Error/exactL2Norm << endl;
+   26 : cout << "h1_seminorm_error = " << h1Error << endl;
+   27 :  sizestack + 1024 =2648  ( 1624 )
+
+  -- Square mesh : nb vertices  =121 ,  nb triangles = 200 ,  nb boundary edges 40 rmdup= 0
+  -- Solve : 
+          min 9.37797e-62  max 0.991816
+mesh_n = 10
+vertices = 121
+triangles = 200
+l2_error = 0.0136397
+relative_l2_error = 0.0272794
+h1_seminorm_error = 0.346689
+times: compile 0.006655s, execution 0.001288s,  mpirank:0
+ ######## unfreed pointers   0 Nb pointer,   0Bytes  ,  mpirank 0, memory leak =130192
+ CodeAlloc : nb ptr  4065,  size :507160 mpirank: 0
+Ok: Normal End

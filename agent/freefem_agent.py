@@ -3,6 +3,7 @@ from datetime import datetime
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 
@@ -15,6 +16,68 @@ REPORT_DIR = ROOT / "reports"
 LOG_DIR = ROOT / "logs"
 
 DEFAULT_FREEFEM = "/Applications/FreeFem++.app/Contents/ff-4.15/bin/FreeFem++"
+
+DEFAULT_PARAMETERS = {
+    "mesh_n": 40,
+    "sample_n": 80,
+    "source": 1.0,
+    "boundary": 0.0,
+}
+
+
+def parse_natural_language_task(task: str) -> dict:
+    """Extract supported simulation parameters from an English task."""
+    parsed = {}
+    text = task.lower()
+    number = r"[-+]?(?:\d+(?:\.\d*)?|\.\d+)"
+
+    parameter_patterns = {
+        "mesh_n": [
+            r"\bmesh(?:\s+size)?\s*(\d+)\b",
+            r"\b(\d+)\s*[x×]\s*\d+\s+mesh\b",
+            r"\bgrid(?:\s+size)?\s*(\d+)\b",
+        ],
+        "sample_n": [
+            r"\bsampl(?:e|es|ing)(?:\s+size)?\s*(\d+)\b",
+            r"\b(\d+)\s+samples\b",
+        ],
+        "source": [
+            rf"\bheat\s+source(?:\s+(?:value|of|is))?\s*({number})\b",
+            rf"\bsource(?:\s+(?:value|of|is))?\s*({number})\b",
+        ],
+        "boundary": [
+            rf"\bboundary\s+temperature(?:\s+(?:value|of|is))?\s*({number})\b",
+            rf"\bboundary(?:\s+(?:value|of|is))?\s*({number})\b",
+        ],
+    }
+
+    for name, patterns in parameter_patterns.items():
+        for pattern in patterns:
+            match = re.search(pattern, text)
+            if match:
+                value = float(match.group(1))
+                parsed[name] = int(value) if name in {"mesh_n", "sample_n"} else value
+                break
+
+    case_keywords = []
+    for keyword in ("poisson", "heat conduction", "square plate"):
+        if keyword in text:
+            case_keywords.append(keyword)
+    if case_keywords:
+        parsed["case_type"] = "poisson2d"
+        parsed["case_keywords"] = case_keywords
+
+    return parsed
+
+
+def resolve_parameters(args, parsed_task: dict) -> None:
+    """Apply explicit CLI values first, then task values, then defaults."""
+    for name, default in DEFAULT_PARAMETERS.items():
+        explicit_value = getattr(args, name)
+        setattr(args, name, explicit_value if explicit_value is not None else parsed_task.get(name, default))
+
+    if args.mesh_n <= 0 or args.sample_n <= 0:
+        raise ValueError("Mesh and sample sizes must be positive integers.")
 
 
 def relative_path(path: Path) -> str:
@@ -209,32 +272,34 @@ def main():
     parser.add_argument(
         "--mesh-n",
         type=int,
-        default=40,
+        default=None,
         help="Mesh resolution used by FreeFEM++ square(n, n).",
     )
 
     parser.add_argument(
         "--sample-n",
         type=int,
-        default=80,
+        default=None,
         help="Sampling resolution for CSV export.",
     )
 
     parser.add_argument(
         "--source",
         type=float,
-        default=1.0,
+        default=None,
         help="Uniform source term in the Poisson equation.",
     )
 
     parser.add_argument(
         "--boundary",
         type=float,
-        default=0.0,
+        default=None,
         help="Dirichlet boundary value.",
     )
 
     args = parser.parse_args()
+    parsed_task = parse_natural_language_task(args.task)
+    resolve_parameters(args, parsed_task)
 
     print("========== FreeFEM++ Simulation Agent ==========")
     print(f"User task: {args.task}")
@@ -247,6 +312,8 @@ def main():
     print(f"Sampling resolution: {args.sample_n}")
     print(f"Source value: {args.source}")
     print(f"Boundary value: {args.boundary}")
+    if parsed_task.get("case_keywords"):
+        print(f"Recognized case keywords: {', '.join(parsed_task['case_keywords'])}")
 
     edp_path = generate_poisson2d_edp(
         mesh_n=args.mesh_n,

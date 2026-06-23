@@ -48,7 +48,7 @@ Mesh vertices = 121
 Mesh triangles = 200
 u_min = 1.28131e-62
 u_max = 0.0730984
-times: compile 0.006078s, execution 0.01064s,  mpirank:0
- ######## unfreed pointers   0 Nb pointer,   0Bytes  ,  mpirank 0, memory leak =113808
+times: compile 0.005131s, execution 0.011363s,  mpirank:0
+ ######## unfreed pointers   0 Nb pointer,   0Bytes  ,  mpirank 0, memory leak =116880
  CodeAlloc : nb ptr  4056,  size :506352 mpirank: 0
 Ok: Normal End

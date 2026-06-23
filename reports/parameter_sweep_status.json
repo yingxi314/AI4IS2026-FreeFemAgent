@@ -1,0 +1,16 @@
+{
+  "overall_passed": true,
+  "parameter": "uniform source value",
+  "source_values": [
+    0.5,
+    1.0,
+    1.5,
+    2.0
+  ],
+  "all_runs_normal": true,
+  "u_max_sensitivity_slope": 0.07363502,
+  "u_max_sensitivity_intercept": 1.5000000003900785e-07,
+  "u_max_linear_fit_r_squared": 0.999999999978311,
+  "u_max_per_source_relative_spread": 4.526823067528066e-06,
+  "criterion": "R^2 > 0.999 and relative response-ratio spread < 1 percent"
+}
